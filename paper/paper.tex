@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{english}
+\newfontfamily\cjkfont{Noto Serif CJK KR}
+\setmainfont{Noto Serif}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+
+\definecolor{primary}{RGB}{24,64,112}
+\definecolor{subtle}{RGB}{242,246,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Coverings for Metal-Framed Robots: A Technical Review of Living Skin, Replaceable Elastomers, and Self-Healing Electronic Skin},
+  pdfauthor={Hyeon-Geun Oh}
+}
+
+\setlength{\parskip}{6pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textit{Coverings for Metal-Framed Robots: Technical Review (v0.1.0)}}
+\rhead{\small\textit{H.-G. Oh}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\callout}[2]{%
+  \vspace{6pt}\noindent\colorbox{subtle}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\vspace{-10pt}\textbf{\color{primary}Coverings for Metal-Framed Robots:\\
+A Technical Review of Living Skin, Replaceable Elastomers,\\
+and Self-Healing Electronic Skin}\vspace{4pt}}
+
+\author{
+  \textbf{Hyeon-Geun Oh} \thanks{Korean name: {\cjkfont 오현근} (Hanja: {\cjkfont 吳賢根}). ORCID: \url{https://orcid.org/0009-0007-6327-2520}.}\\
+  \small Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
+}
+
+\date{\small Working Paper v0.1.0 \quad|\quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Rigid metal-framed robots---spanning industrial manipulators, collaborative robots (cobots), and bipedal humanoids---require compliant outer coverings to attenuate impact forces during physical human--robot interaction (pHRI), protect internal electronics from abrasion and ingress, and host distributed tactile sensing. This working paper presents a structured technical review comparing four covering paradigms: (i) engineered living (biohybrid) skin equivalents, (ii) replaceable modular silicone/elastomer skins, (iii) autonomous or stimulus-responsive self-healing electronic skins (e-skins), and (iv) hybrid architectures combining modular replaceable elastomer shells with self-healing sensing interconnects. We synthesize peer-reviewed findings on mechanical compliance, durability, repair mechanisms, sensing integration, and metal-frame attachment interfaces, including ligament-inspired perforation-type anchors, covalent silanation for tough hydrogel--metal bonding, and replaceable magnetic/snap-fit skins. We then formulate a transparent six-criterion discrete weighted scoring model across four deployment profiles (Balanced, Industrial, Social HRI, and Biohybrid R\&D) and formally verify its internal algebraic invariants---weight normalization, non-negativity, boundedness, unanimity, monotonicity, Pareto dominance, homogeneity, and exact profile-ranking reversals---in Lean~4.37.1 with zero \texttt{sorry}, zero custom axioms, and zero errors. We emphasize explicitly that the Lean~4.37.1 proof establishes internal logical validity of the scoring model only, not external empirical, materials-science, or safety-certification validity.
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} robot skin; living skin; biohybrid robotics; replaceable elastomers; self-healing electronic skin; metal-frame interface; tactile sensing; physical human--robot interaction; Lean~4 formal verification.
+\end{abstract}
+
+\callout{Scope \& Epistemic Boundary}{Peer-reviewed citations and quantitative material ranges in Sections~2--4 derive strictly from verified publications cited in the bibliography. Scores in Section~5 (Table~\ref{tab:scoring}) are \emph{illustrative engineering-rubric values} constructed to demonstrate structured trade-off analysis and profile-dependent ranking reversals---not laboratory benchmark measurements. The accompanying Lean~4.37.1 verification certifies internal algebraic invariants of the scoring model only.}
+
+\section{Introduction}
+Modern robotic platforms rely predominantly on stiff metallic endoskeletons (aluminum alloys, titanium, or stainless steel) to achieve high payload-to-weight ratios, positioning repeatability, and structural durability. However, exposed rigid frames create sharp biomechanical hazards in close-proximity human--robot collaboration. Under ISO/TS~15066:2016 (later integrated into ISO~10218-1/2:2025), collaborative operation under Power and Force Limiting (PFL) constrains both quasi-static clamping forces and transient peak impact pressures across human body regions \citep{iso15066_2016}. Compliant outer coverings serve simultaneously as passive impact-attenuating layers, environmental seals, aesthetic interfaces, and mechanical substrates for whole-body tactile sensing \citep{dahiya2010tactile}.
+
+Despite rapid advances in materials science, no single covering paradigm dominates across all robotics domains. Living biohybrid skin promises biological realism and cellular self-repair \citep{kawai2022living,kawai2024perforation}, yet suffers from severe nutrient, hydration, and lifetime constraints on metal frames. Replaceable silicone and elastomer modules deliver high durability and low downtime \citep{lee2017durable,bhirangi2022reskin}, yet trade off intrinsic repairability and fine-grained multimodal integration unless paired with dedicated sensor arrays. Self-healing electronic skins (e-skins) combine stretchability with autonomous electrical or mechanical recovery \citep{tee2012electrically,li2016highly,kang2018tough,son2018integrated,markvicka2018autonomously}, but face high fabrication complexity, interfacial delamination under cyclic shear, and elevated unit cost.
+
+This working paper makes three contributions:
+\begin{enumerate}
+  \item A \textbf{comparative technical taxonomy} contrasting living biohybrid skin, replaceable modular elastomers, self-healing e-skin, and hybrid modular--self-healing architectures specifically for rigid metal-framed robots (Sections~2--3).
+  \item An \textbf{interface and attachment analysis} detailing how compliant layers bond to, anchor onto, or detach from non-porous metal substrates under mechanical loading and maintenance cycles (Section~4).
+  \item A \textbf{formally verified engineering selection framework} (Section~5--6) pairing a six-criterion weighted multi-criteria decision model with Lean~4.37.1 machine-checked proofs of internal algebraic invariants.
+\end{enumerate}
+
+\section{Taxonomy of Covering Paradigms}
+
+\subsection{Living (Biohybrid) Skin Equivalents}
+Biohybrid robotic skins culture living dermal fibroblasts and epidermal keratinocytes directly over 3D robotic substructures using collagen-rich hydrogel scaffolds. \citet{kawai2022living} demonstrated a three-dimensional living skin equivalent conforming to a motorized robotic finger, exhibiting human-like texture, water repellency, and basic wound-healing capability when bridged with a collagen sheet. Subsequent work by \citet{kawai2024perforation} addressed a critical limitation---delamination during facial actuation---by introducing ligament-inspired perforation-type anchors that allow dermal collagen gel to penetrate machined V-shaped holes in the robotic substructure.
+
+Despite these milestones, living skins remain strictly at the early laboratory research stage for metal-framed systems. Continuous metabolic viability demands hydration, sterile nutrient supply or periodic culture immersion, and strict thermal bounds, creating fundamental compatibility tensions with metallic actuators, electrical buses, and field maintenance.
+
+\subsection{Replaceable Modular Elastomers}
+Replaceable elastomer coverings decouple the sacrificial outer compliant layer from the underlying rigid frame and sensing electronics. \citet{lee2017durable} introduced a durable and repairable soft tactile skin for pHRI using silicone elastomer paste to fill damaged sensing zones. Building on magnetic sensing, \citet{bhirangi2022reskin} presented \emph{ReSkin}, a low-cost, thin elastomer skin impregnated with magnetic microparticles paired with a rigid magnetometer board beneath it; when the outer elastomer wears out, it can be peeled off and replaced rapidly without rewiring the underlying electronics.
+
+On rigid humanoid skeletons, modular rigid-backed tactile tiles such as HEX-o-SKIN \citep{mittendorfer2011humanoid} similarly prioritize fault isolation and scalable surface coverage over monolithic biological mimicry. The primary trade-off is lower native elasticity across seams and discrete replacement waste rather than autonomous in-situ healing.
+
+\subsection{Self-Healing Electronic Skin (E-Skin)}
+Large-area flexible electronic skins originated with organic field-effect transistor (OFET) matrices laminated on polymer films with conductive rubber \citep{someya2004large}. To overcome puncture, tearing, and fatigue fracture, subsequent research introduced dynamic polymer chemistries:
+\begin{itemize}
+  \item \textbf{Supramolecular hydrogen-bonded composites:} \citet{tee2012electrically} demonstrated a nickel-nanoparticle-filled supramolecular polymer capable of both mechanical and electrical self-healing at ambient temperature while retaining pressure and flexion sensitivity.
+  \item \textbf{Coordination-crosslinked stretchable elastomers:} \citet{li2016highly} developed a highly stretchable autonomous self-healing elastomer using metal--ligand coordination bonds, inspiring tough, water-insensitive e-skin substrates \citep{kang2018tough}.
+  \item \textbf{Dynamic conductive networks:} \citet{son2018integrated} fabricated an integrated multi-component self-healable e-skin system combining strain, ECG, and display elements via dynamic reconstruction of nanostructured carbon-nanotube networks.
+  \item \textbf{Liquid metal--elastomer composites:} \citet{markvicka2018autonomously} suspended liquid metal droplets in a soft elastomer (modulus $\approx 0.8$~MPa) that spontaneously rupture and re-route electrical signals upon tearing or puncture, withstanding cyclic tensile loading up to 40\% strain across one million cycles without loss of conductivity prior to mechanical failure.
+\end{itemize}
+
+\subsection{Hybrid Modular--Self-Healing Architectures}
+A pragmatic near-term architecture combines the mechanical robustness and zero-downtime replaceability of modular elastomer shells with embedded self-healing conductive traces (e.g., liquid-metal elastomer interconnects) underneath. By localizing sacrificial wear to low-cost snap-fit outer shells while protecting sensitive signal routing with autonomous damage tolerance, hybrid designs mitigate both the delamination vulnerabilities of monolithic e-skins and the sensing sparsity of passive silicone bumpers.
+
+\section{Comparative Technical Overview}
+
+Table~\ref{tab:taxonomy} summarizes qualitative and literature-grounded engineering characteristics across the four covering classes.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Comparative taxonomy of outer covering paradigms for rigid metal-framed robots.}
+\label{tab:taxonomy}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dimension} & \textbf{Living Biohybrid Skin} & \textbf{Replaceable Elastomers} & \textbf{Self-Healing E-Skin} & \textbf{Hybrid Modular E-Skin} \\
+\midrule
+Primary substrate & Cell-seeded collagen / hydrogel scaffold & Silicone, polyurethane, or magnetic elastomer & Supramolecular or dynamic-bond elastomer & Snap-fit elastomer over self-healing routing \\
+Repair mechanism & Biological cell migration \& ECM remodeling & Manual peel-and-replace or paste refill & Autonomous bond reformation / liquid metal re-routing & Rapid shell swap + autonomous trace recovery \\
+Metal-frame coupling & Perforation-type anchors \citep{kawai2024perforation} & Mechanical fasteners, magnets, adhesives & Direct bonding, silanation, or carrier film & Quick-release frame mounts + shielded bus \\
+Tactile sensing & External/nascent; no dense integrated bus & Magnetometers, piezoresistive, or modular tiles & Intrinsic strain/pressure/multimodal arrays & Modular multimodal + resilient interconnects \\
+Key bottleneck & Hydration, nutrient delivery, short lifetime & Seam compliance, periodic waste, replacement labor & Shear fatigue, drift after repeated healing, cost & Packaging thickness and connector sealing \\
+Representative refs. & \citet{kawai2022living,kawai2024perforation} & \citet{lee2017durable,bhirangi2022reskin} & \citet{tee2012electrically,li2016highly,kang2018tough,son2018integrated,markvicka2018autonomously} & Synthesized from \citet{mittendorfer2011humanoid,markvicka2018autonomously,bhirangi2022reskin} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Metal-Frame Interface and Attachment Analysis}
+
+Bonding a soft, high-strain covering (Young's modulus $E \sim 10^4\text{--}10^6$~Pa) to a stiff metallic skeleton ($E \sim 70\text{--}200$~GPa) creates a modulus mismatch spanning five to seven orders of magnitude. This mismatch drives stress concentrations along panel edges, joint flexures, and fastener holes, making the skin--frame interface the dominant mechanical failure locus.
+
+\begin{enumerate}
+  \item \textbf{Mechanical Interlocking via Perforation-Type Anchors:} Inspired by human skin retaining ligaments, \citet{kawai2024perforation} machined V-shaped perforations into robotic substructures so hydrogel/collagen pre-cursor fills internal channels before curing, preventing global peeling during facial actuation without relying on cytotoxic glues.
+  \item \textbf{Covalent Chemical Anchoring:} For hydrated polymer skins on non-porous metals such as titanium and aluminum, \citet{yuk2016tough} demonstrated that surface silanation enables covalent anchoring of long-chain polymer networks in tough hydrogels, achieving interfacial toughness values exceeding $1{,}000~\mathrm{J\,m^{-2}}$ (superior to natural tendon--bone interfaces in the cited assay). While highly robust against delamination, permanent covalent bonding increases field-replacement time and cost.
+  \item \textbf{Reversible Mechanical / Magnetic Attachment:} Modular skins such as \emph{ReSkin} \citep{bhirangi2022reskin} and tiled HEX-o-SKIN nodes \citep{mittendorfer2011humanoid} intentionally avoid permanent chemical adhesion between the outer wear layer and rigid chassis, trading peak continuous peel toughness for rapid maintenance, inspection access to actuators, and low lifecycle cost.
+\end{enumerate}
+
+\section{Engineering Selection and Scoring Framework}
+
+To support structured design decisions across heterogeneous robot missions, we define a discrete six-criterion weighted multi-criteria decision model. Let $w = (w_1, \dots, w_6) \in \mathbb{N}^6$ be a normalized percentage weight vector satisfying $\sum_{i=1}^6 w_i = 100$, corresponding to:
+\begin{itemize}
+  \item $w_1$ (\textit{safety}): mechanical compliance, impact attenuation, and safe pHRI contact profile;
+  \item $w_2$ (\textit{durability}): tear/wear resistance and environmental/fatigue robustness;
+  \item $w_3$ (\textit{repair}): ease of repair, replaceability, or self-healing recovery;
+  \item $w_4$ (\textit{adhesion}): reliability of the metal-frame attachment interface;
+  \item $w_5$ (\textit{sensing}): integrated tactile and multimodal sensing fidelity;
+  \item $w_6$ (\textit{cost}): inverse lifecycle cost and maintainability score (higher = more economical).
+\end{itemize}
+
+For each covering candidate with bounded criterion score vector $s = (s_1, \dots, s_6) \in \{0,\dots,100\}^6$, the unnormalized composite score is
+\begin{equation}
+  S(w, s) = \sum_{i=1}^{6} w_i s_i \in [0, 10{,}000],
+  \qquad
+  \bar{S}(w, s) = \frac{S(w, s)}{100} \in [0, 100].
+\end{equation}
+
+Table~\ref{tab:rubric} lists the \emph{illustrative} engineering-rubric scores assigned to each paradigm for sensitivity testing. Table~\ref{tab:scoring} evaluates $\bar{S}(w, s)$ across four deployment profiles: \textbf{Balanced} $(20,20,15,15,15,15)$, \textbf{Industrial} $(15,30,20,20,5,10)$, \textbf{Social HRI} $(30,10,15,15,20,10)$, and \textbf{Biohybrid R\&D} $(25,10,15,15,30,5)$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Illustrative six-criterion rubric scores ($s_i \in [0,100]$; not empirical lab benchmarks).}
+\label{tab:rubric}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Covering Class} & \textbf{Safety} & \textbf{Durability} & \textbf{Repair} & \textbf{Adhesion} & \textbf{Sensing} & \textbf{Cost} \\
+\midrule
+Living Biohybrid Skin & 78 & 25 & 45 & 38 & 60 & 15 \\
+Replaceable Elastomer & 82 & 85 & 90 & 88 & 55 & 86 \\
+Self-Healing E-Skin   & 80 & 62 & 76 & 65 & 90 & 52 \\
+Hybrid Modular E-Skin & 86 & 78 & 84 & 80 & 85 & 68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact composite index $\bar{S}(w,s) \in [0,100]$ across four deployment profiles (verified in Lean~4.37.1).}
+\label{tab:scoring}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Covering Class} & \textbf{Balanced} & \textbf{Industrial} & \textbf{Social HRI} & \textbf{Biohybrid R\&D} \\
+\midrule
+Living Biohybrid Skin & 44.30 & 40.30 & 51.85 & 53.20 \\
+Replaceable Elastomer & \textbf{81.25} & \textbf{84.75} & 79.40 & 76.50 \\
+Self-Healing E-Skin   & 70.85 & 68.50 & 74.55 & 76.95 \\
+Hybrid Modular E-Skin & 80.35 & 80.15 & \textbf{82.00} & \textbf{82.80} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under the illustrative rubric, \textbf{Replaceable Elastomer} leads in both Balanced ($81.25$) and Industrial ($84.75$) settings where durability, maintenance simplicity, and cost dominate. Shifting weight toward safety and tactile sensing reverses the ranking: \textbf{Hybrid Modular E-Skin} takes first place in Social HRI ($82.00$) and Biohybrid R\&D ($82.80$), while \textbf{Self-Healing E-Skin} overtakes Replaceable Elastomer ($76.95$ vs.\ $76.50$) under the sensing-heavy Biohybrid R\&D weights.
+
+\section{Formal Verification in Lean 4.37.1}
+
+To guarantee internal consistency of the scoring arithmetic and ranking rules, the discrete model was formalized in \texttt{lean/RobotCoverings.lean} using pure Lean~4.37.1 core (no external Mathlib dependencies) with scaled integer arithmetic. Table~\ref{tab:lean} lists the primary verified theorems.
+
+\begin{table}[!htbp]
+\centering
+\caption{Key theorems formally verified in \texttt{lean/RobotCoverings.lean} (Lean~4.37.1, 0 errors, 0 \texttt{sorry}, 0 custom axioms).}
+\label{tab:lean}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}lX@{}}
+\toprule
+\textrm{\textbf{Theorem}} & \textbf{Verified Internal Invariant} \\
+\midrule
+weightedScore\_nonneg & Non-negativity: $0 \le S(w,s)$ for all $w, s$. \\
+weightedScore\_const & Unanimity: $S(w, \mathbf{c}) = \left(\sum w_i\right) c$. \\
+weightedScore\_const\_normalized & Normalized unanimity: $S(w, \mathbf{c}) = 100c$ when $\sum w_i = 100$. \\
+weightedScore\_mono & Weak Pareto dominance implies $S(w, s_1) \le S(w, s_2)$. \\
+weightedScore\_strict\_mono\_safety & Strict safety improvement with $w_1 > 0$ implies $S(w,s_1) < S(w,s_2)$. \\
+weightedScore\_le\_max & Upper bound: $S(w,s) \le 10{,}000$ for normalized $w$, valid $s$. \\
+weightedScore\_scale & Homogeneity: $S(w, k s) = k S(w, s)$. \\
+weightedScore\_add & Additivity: $S(w, s_1 + s_2) = S(w, s_1) + S(w, s_2)$. \\
+score\_ranking\_refl / trans & Reflexivity and transitivity of the ranking preorder. \\
+*\_scores\_exact & Exact composite indices matching Table~\ref{tab:scoring}. \\
+balanced\_elastomer\_beats\_hybrid & Ranking verification across deployment profiles (6 theorems). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\callout{Lean 4.37.1 Scope Disclaimer}{The Lean~4.37.1 proof suite verifies \emph{internal logical and algebraic invariants} of the scoring model only (weight normalization, boundedness, monotonicity, linearity, and arithmetic accuracy of the rubric table). It does \textbf{not} prove external empirical accuracy, materials-science durability, biocompatibility, ISO safety certification, or real-world robotic system performance.}
+
+\section{Conclusion and Research Outlook}
+For near-term deployment on metal-framed industrial and service robots, replaceable modular elastomers and hybrid modular--self-healing architectures offer the most favorable engineering balance of impact compliance, reliable mechanical anchoring, maintainability, and lifecycle cost. Pure self-healing e-skins hold compelling potential for high-sensitivity collaborative and soft--rigid hybrid interfaces as cyclic shear stability and manufacturing yield mature. Living biohybrid skins represent an exciting long-horizon frontier dependent on breakthroughs in vascularized nutrient delivery, encapsulation against dehydration, and standardized biohybrid--metal anchoring.
+
+\section*{Metadata, Licensing, and AI Assistance Disclosure}
+\noindent\textbf{Author:} Hyeon-Geun Oh (Korean: {\cjkfont 오현근}; Hanja: {\cjkfont 吳賢根}), Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea. ORCID: \url{https://orcid.org/0009-0007-6327-2520}.\\
+\textbf{Repository:} \url{https://github.com/ohhyeongeun/robot-coverings-technical-review}\\
+\textbf{Dual License:} Software, scripts, and Lean~4.37.1 formalization files are licensed under the \textbf{MIT License}. Manuscript text, documentation, and figures are licensed under \textbf{CC-BY-4.0}.\\
+\textbf{AI Assistance Disclosure:} Large language model assistance was used during literature verification triage, structural manuscript upgrading, LaTeX typesetting, bilingual README authoring, and Lean~4.37.1 proof drafting. All cited references and DOIs were checked against live search outputs, and all Lean~4.37.1 theorems were machine-checked by the Lean compiler (\texttt{lake build}, exit code~0).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

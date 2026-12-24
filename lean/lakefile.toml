@@ -1,0 +1,5 @@
+name = "robot_coverings"
+defaultTargets = ["RobotCoverings"]
+
+[[lean_lib]]
+name = "RobotCoverings"
