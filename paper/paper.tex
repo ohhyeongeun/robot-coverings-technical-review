@@ -57,6 +57,7 @@ and Self-Healing Electronic Skin}\vspace{4pt}}
 
 \date{\small Working Paper v0.1.0 \quad|\quad December 2026}
 
+\usepackage{xurl}
 \begin{document}
 \maketitle
 
@@ -111,7 +112,7 @@ Table~\ref{tab:taxonomy} summarizes qualitative and literature-grounded engineer
 
 \begin{table*}[!htbp]
 \centering
-\caption{Comparative taxonomy of outer covering paradigms for rigid metal-framed robots.}
+\caption{Comparative taxonomy of outer covering paradigms for rigid metal-framed robots. Source: compiled by the author from the studies cited in this section.}
 \label{tab:taxonomy}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -161,7 +162,7 @@ Table~\ref{tab:rubric} lists the \emph{illustrative} engineering-rubric scores a
 
 \begin{table}[!htbp]
 \centering
-\caption{Illustrative six-criterion rubric scores ($s_i \in [0,100]$; not empirical lab benchmarks).}
+\caption{Illustrative six-criterion rubric scores ($s_i \in [0,100]$; not empirical lab benchmarks). Source: author's rubric.}
 \label{tab:rubric}
 \small
 \begin{tabular}{@{}lcccccc@{}}
@@ -178,7 +179,7 @@ Hybrid Modular E-Skin & 86 & 78 & 84 & 80 & 85 & 68 \\
 
 \begin{table}[!htbp]
 \centering
-\caption{Exact composite index $\bar{S}(w,s) \in [0,100]$ across four deployment profiles (verified in Lean~4.37.1).}
+\caption{Exact composite index $\bar{S}(w,s) \in [0,100]$ across four deployment profiles (verified in Lean~4.37.1). Source: author's calculations.}
 \label{tab:scoring}
 \small
 \begin{tabular}{@{}lcccc@{}}
@@ -201,7 +202,7 @@ To guarantee internal consistency of the scoring arithmetic and ranking rules, t
 
 \begin{table}[!htbp]
 \centering
-\caption{Key theorems formally verified in \texttt{lean/RobotCoverings.lean} (Lean~4.37.1, 0 errors, 0 \texttt{sorry}, 0 custom axioms).}
+\caption{Key theorems formally verified in \texttt{lean/RobotCoverings.lean} (Lean~4.37.1, 0 errors, 0 \texttt{sorry}, 0 custom axioms). Source: author's formalization.}
 \label{tab:lean}
 \small
 \begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}lX@{}}
@@ -233,6 +234,8 @@ For near-term deployment on metal-framed industrial and service robots, replacea
 \textbf{Repository:} \url{https://github.com/ohhyeongeun/robot-coverings-technical-review}\\
 \textbf{Dual License:} Software, scripts, and Lean~4.37.1 formalization files are licensed under the \textbf{MIT License}. Manuscript text, documentation, and figures are licensed under \textbf{CC-BY-4.0}.\\
 \textbf{AI Assistance Disclosure:} Large language model assistance was used during literature verification triage, structural manuscript upgrading, LaTeX typesetting, bilingual README authoring, and Lean~4.37.1 proof drafting. All cited references and DOIs were checked against live search outputs, and all Lean~4.37.1 theorems were machine-checked by the Lean compiler (\texttt{lake build}, exit code~0).
+
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
