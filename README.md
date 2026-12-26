@@ -1,7 +1,7 @@
 # Coverings for Metal-Framed Robots: A Technical Review of Living Skin, Replaceable Elastomers, and Self-Healing Electronic Skin
 
 **Author / 저자:** 오현근 (Hyeon-Geun Oh, 吳賢根)  
-**Affiliation / 소속:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea  
+**Affiliation / 소속:** Department of Land Management, College of Humanities and Social Sciences, Cheongju University, Cheongju, Republic of Korea  
 **ORCID:** <https://orcid.org/0009-0007-6327-2520>  
 **Version:** Working Paper v0.1.0 (2026-12-24)  
 **License:** Dual-licensed — **MIT** (code & Lean 4.37.1 formalization) / **CC-BY-4.0** (paper, docs, figures)
