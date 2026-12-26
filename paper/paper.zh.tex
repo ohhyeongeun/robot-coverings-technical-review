@@ -1,0 +1,211 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\usepackage{float,multirow}
+\xeCJKsetup{CJKspace=false}
+\definecolor{primary}{RGB}{24,64,112}\definecolor{subtle}{RGB}{242,246,251}\newcommand{\callout}[2]{\par\vspace{6pt}\noindent\colorbox{subtle}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}\textbf{\color{primary}#1：}#2\vspace{4pt}}}\par\vspace{6pt}}
+
+\title{金属骨架机器人的覆盖层：\\活体皮肤、可更换弹性体与自修复电子皮肤的技术评述}
+\author{吴贤根（Hyeon-Geun Oh）\\ 清州大学地籍学科，韩国清州\\ \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}}
+\date{工作论文 v0.1.0 \quad|\quad 2026年12月\\[2pt] \small 中文译本；内容如有出入，以英文版为准}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent 刚性金属骨架机器人，包括工业机械臂、协作机器人（cobot）与双足人形机器人，需要柔顺的外部覆盖层，以便在物理人机交互（pHRI）中削减冲击力，保护内部电子器件免受磨损与侵入，并承载分布式触觉传感。本工作论文作结构化的技术评述，比较四种覆盖范式：（i）工程化活体（生物混合）皮肤等效物；（ii）可更换的模块化硅胶/弹性体皮肤；（iii）自主或刺激响应的自修复电子皮肤（e-skin）；（iv）把模块化可更换弹性体外壳与自修复传感互连相结合的混合架构。本文综合同行评审文献中关于力学柔顺性、耐久性、修复机制、传感集成与金属骨架附着界面的研究发现，后者包括受韧带启发的穿孔型锚固、用于坚韧水凝胶与金属键合的共价硅烷化，以及可更换的磁吸/卡扣皮肤。随后，本文在四种部署情境（均衡、工业、社交HRI与生物混合研发）下建立透明的六准则离散加权评分模型，并以Lean~4.37.1对其内部代数不变量作形式化验证，包括权重归一化、非负性、有界性、一致性、单调性、Pareto占优、齐次性与精确的情境排名反转，零\texttt{sorry}、零自定义公理、零错误。本文明确强调，Lean~4.37.1证明只确立评分模型的内部逻辑有效性，不确立外部的经验、材料科学或安全认证有效性。
+
+\vspace{4pt}
+\noindent\textbf{关键词：}机器人皮肤；活体皮肤；生物混合机器人学；可更换弹性体；自修复电子皮肤；金属骨架界面；触觉传感；物理人机交互；Lean~4形式化验证
+\end{abstract}
+
+\callout{范围与认识论边界}{第2--4节的同行评审引文与材料定量范围，严格取自参考文献中经核实的出版物。第5节（表~\ref{tab:scoring}）的得分是\emph{示例性的工程量规数值}，用以演示结构化的权衡分析与随情境而变的排名反转，并非实验室基准测量。所附Lean~4.37.1验证只证明评分模型的内部代数不变量。}
+
+\section{引言}
+现代机器人平台主要依靠刚性金属内骨架（铝合金、钛或不锈钢），以实现高载荷自重比、定位重复性与结构耐久性。然而，在近距离人机协作中，外露的刚性骨架会造成尖锐的生物力学危害。依据ISO/TS~15066:2016（后并入ISO~10218-1/2:2025），功率与力限制（PFL）下的协作运行，对人体各部位的准静态夹持力与瞬态峰值冲击压力都加以约束 \citep{iso15066_2016}。柔顺的外部覆盖层同时充当被动冲击衰减层、环境密封、美学界面与全身触觉传感的力学基底 \citep{dahiya2010tactile}。
+
+尽管材料科学进展迅速，没有任何单一覆盖范式在所有机器人领域占优。活体生物混合皮肤有望带来生物真实感与细胞自修复 \citep{kawai2022living,kawai2024perforation}，但在金属骨架上受到养分、水合与寿命的严重制约。可更换的硅胶与弹性体模块耐久性高、停机时间短 \citep{lee2017durable,bhirangi2022reskin}，但若不配以专用传感阵列，就要牺牲本征可修复性与精细的多模态集成。自修复电子皮肤把可拉伸性与自主的电学或力学恢复结合起来 \citep{tee2012electrically,li2016highly,kang2018tough,son2018integrated,markvicka2018autonomously}，但面临制造复杂度高、循环剪切下界面脱层与单位成本较高的问题。
+
+本工作论文作出三项贡献：
+\begin{enumerate}
+  \item 提出\textbf{比较性技术分类}，专就刚性金属骨架机器人对照活体生物混合皮肤、可更换模块化弹性体、自修复电子皮肤与模块化—自修复混合架构（第2--3节）。
+  \item 进行\textbf{界面与附着分析}，详述柔顺层如何在力学载荷与维护循环下，与无孔金属基底键合、锚固或脱离（第4节）。
+  \item 建立\textbf{经形式化验证的工程选型框架}（第5--6节），把六准则加权多准则决策模型与Lean~4.37.1机器检验的内部代数不变量证明相配合。
+\end{enumerate}
+
+\section{覆盖范式的分类}
+
+\subsection{活体（生物混合）皮肤等效物}
+生物混合机器人皮肤以富含胶原的水凝胶支架，将活的真皮成纤维细胞与表皮角质形成细胞直接培养在三维机器人基底结构上。\citet{kawai2022living}展示了贴合电动机器人手指的三维活体皮肤等效物，具有类似人类的质感与拒水性，并在以胶原片桥接时表现出基本的伤口愈合能力。\citet{kawai2024perforation}的后续工作针对面部驱动时脱层这一关键局限，引入受韧带启发的穿孔型锚固，使真皮胶原凝胶渗入机器人基底上加工出的V形孔。
+
+尽管有这些里程碑，对金属骨架系统而言，活体皮肤仍严格处于早期实验室研究阶段。持续的代谢活力需要水合、无菌养分供给或定期浸入培养液，以及严格的温度范围，这与金属执行器、电气总线和现场维护之间存在根本的兼容性矛盾。
+
+\subsection{可更换的模块化弹性体}
+可更换弹性体覆盖层把可牺牲的外部柔顺层同其下的刚性骨架与传感电子器件分离。\citet{lee2017durable}提出一种用于pHRI的耐久、可修复软触觉皮肤，以硅胶弹性体膏填补受损的传感区。在磁传感基础上，\citet{bhirangi2022reskin}提出\emph{ReSkin}，这是一种低成本的薄弹性体皮肤，内含磁性微粒，其下配以刚性磁力计板；外层弹性体磨损后，可以剥离并迅速更换，无须对其下的电子器件重新布线。
+
+在刚性人形骨架上，HEX-o-SKIN \citep{mittendorfer2011humanoid}等模块化刚性背板触觉单元，同样把故障隔离与可扩展的表面覆盖置于整体式仿生之上。其主要代价是接缝处的本征弹性较低，并产生离散的更换废弃物，而不能在原位自主愈合。
+
+\subsection{自修复电子皮肤（E-Skin）}
+大面积柔性电子皮肤起源于层压在聚合物薄膜上并配以导电橡胶的有机场效应晶体管（OFET）矩阵 \citep{someya2004large}。为克服刺穿、撕裂与疲劳断裂，后续研究引入了动态聚合物化学：
+\begin{itemize}
+  \item \textbf{超分子氢键复合材料：}\citet{tee2012electrically}展示了一种填充镍纳米颗粒的超分子聚合物，在环境温度下兼具力学与电学自修复能力，并保持压力与弯曲灵敏度。
+  \item \textbf{配位交联可拉伸弹性体：}\citet{li2016highly}利用金属—配体配位键开发出高度可拉伸的自主自修复弹性体，启发了坚韧且对水不敏感的电子皮肤基底 \citep{kang2018tough}。
+  \item \textbf{动态导电网络：}\citet{son2018integrated}通过纳米结构碳纳米管网络的动态重构，制造出集成应变、ECG与显示元件的多组件可自修复电子皮肤系统。
+  \item \textbf{液态金属—弹性体复合材料：}\citet{markvicka2018autonomously}将液态金属液滴悬浮于软弹性体（模量$\approx 0.8$~MPa）中，在撕裂或刺穿时液滴自发破裂并重新导通电信号，在应变高达40\%的循环拉伸载荷下可承受一百万次循环，在力学失效之前不丧失导电性。
+\end{itemize}
+
+\subsection{模块化—自修复混合架构}
+一种务实的近期架构，是把模块化弹性体外壳的力学稳健性与零停机更换性，同其下嵌入的自修复导电走线（如液态金属弹性体互连）结合起来。混合设计把牺牲性磨损限定在低成本的卡扣外壳上，同时以自主的损伤容限保护敏感信号走线，从而既减轻整体式电子皮肤易脱层的弱点，也减轻被动硅胶缓冲垫传感稀疏的不足。
+
+\section{技术比较概览}
+
+表~\ref{tab:taxonomy}汇总四类覆盖层的定性且有文献依据的工程特征。
+
+\begin{table*}[!htbp]
+\centering
+\caption{刚性金属骨架机器人外部覆盖范式的比较分类。资料来源：作者据本节所引研究整理。}
+\label{tab:taxonomy}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{维度} & \textbf{活体生物混合皮肤} & \textbf{可更换弹性体} & \textbf{自修复电子皮肤} & \textbf{混合模块化电子皮肤} \\
+\midrule
+主要基底 & 接种细胞的胶原/水凝胶支架 & 硅胶、聚氨酯或磁性弹性体 & 超分子或动态键弹性体 & 覆于自修复走线之上的卡扣弹性体 \\
+修复机制 & 生物细胞迁移与ECM重塑 & 手动剥离更换或膏体填补 & 自主键重组/液态金属重新导通 & 快速换壳＋走线自主恢复 \\
+金属骨架耦合 & 穿孔型锚固 \citep{kawai2024perforation} & 机械紧固件、磁体、胶粘剂 & 直接键合、硅烷化或载体膜 & 快拆骨架安装＋屏蔽总线 \\
+触觉传感 & 外置/初步；无密集集成总线 & 磁力计、压阻或模块化单元 & 本征应变/压力/多模态阵列 & 模块化多模态＋韧性互连 \\
+关键瓶颈 & 水合、养分输送、寿命短 & 接缝柔顺性、定期废弃物、更换人工 & 剪切疲劳、反复愈合后的漂移、成本 & 封装厚度与连接器密封 \\
+代表文献 & \citet{kawai2022living,kawai2024perforation} & \citet{lee2017durable,bhirangi2022reskin} & \citet{tee2012electrically,li2016highly,kang2018tough,son2018integrated,markvicka2018autonomously} & 综合自\citet{mittendorfer2011humanoid,markvicka2018autonomously,bhirangi2022reskin} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{金属骨架界面与附着分析}
+
+把柔软的高应变覆盖层（杨氏模量$E \sim 10^4\text{--}10^6$~Pa）键合到刚硬的金属骨架（$E \sim 70\text{--}200$~GPa），会造成跨越五至七个数量级的模量失配。这种失配使应力集中于面板边缘、关节弯折处与紧固孔，令皮肤—骨架界面成为主要的力学失效部位。
+
+\begin{enumerate}
+  \item \textbf{借助穿孔型锚固的机械互锁：}受人类皮肤支持韧带启发，\citet{kawai2024perforation}在机器人基底结构上加工V形穿孔，使水凝胶/胶原前驱体在固化前充满内部通道，从而在面部驱动时防止整体剥离，而无须依赖具有细胞毒性的胶水。
+  \item \textbf{共价化学锚固：}对钛、铝等无孔金属上的水合聚合物皮肤，\citet{yuk2016tough}证明，表面硅烷化可使坚韧水凝胶中的长链聚合物网络实现共价锚固，界面韧性超过$1{,}000~\mathrm{J\,m^{-2}}$（在所引测试中优于天然肌腱—骨界面）。永久共价键合虽能很好地抵抗脱层，却会增加现场更换的时间与成本。
+  \item \textbf{可逆的机械/磁性附着：}\emph{ReSkin} \citep{bhirangi2022reskin}与拼接式HEX-o-SKIN节点 \citep{mittendorfer2011humanoid}等模块化皮肤，有意避免外部磨损层与刚性底盘之间的永久化学粘附，以牺牲峰值连续剥离韧性换取快速维护、便于检查执行器与较低的全寿命成本。
+\end{enumerate}
+
+\section{工程选型与评分框架}
+
+为支持不同机器人任务下的结构化设计决策，本文定义一个离散的六准则加权多准则决策模型。设$w = (w_1, \dots, w_6) \in \mathbb{N}^6$为归一化百分比权重向量，满足$\sum_{i=1}^6 w_i = 100$，分别对应：
+\begin{itemize}
+  \item $w_1$（\textit{安全}）：力学柔顺性、冲击衰减与安全的pHRI接触特性；
+  \item $w_2$（\textit{耐久}）：抗撕裂/磨损能力与环境/疲劳稳健性；
+  \item $w_3$（\textit{修复}）：修复、更换或自修复恢复的难易；
+  \item $w_4$（\textit{附着}）：金属骨架附着界面的可靠性；
+  \item $w_5$（\textit{传感}）：集成触觉与多模态传感的保真度；
+  \item $w_6$（\textit{成本}）：全寿命成本与可维护性的反向得分（越高越经济）。
+\end{itemize}
+
+对每种候选覆盖层，设有界的准则得分向量为$s = (s_1, \dots, s_6) \in \{0,\dots,100\}^6$，则未归一化的综合得分为
+\begin{equation}
+  S(w, s) = \sum_{i=1}^{6} w_i s_i \in [0, 10{,}000],
+  \qquad
+  \bar{S}(w, s) = \frac{S(w, s)}{100} \in [0, 100].
+\end{equation}
+
+表~\ref{tab:rubric}列出为敏感性检验而赋予各范式的\emph{示例性}工程量规得分。表~\ref{tab:scoring}在四种部署情境下计算$\bar{S}(w, s)$：\textbf{均衡} $(20,20,15,15,15,15)$、\textbf{工业} $(15,30,20,20,5,10)$、\textbf{社交HRI} $(30,10,15,15,20,10)$与\textbf{生物混合研发} $(25,10,15,15,30,5)$。
+
+\begin{table}[!htbp]
+\centering
+\caption{示例性六准则量规得分（$s_i \in [0,100]$；并非经验性实验室基准）。资料来源：作者的量规。}
+\label{tab:rubric}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{覆盖层类别} & \textbf{安全} & \textbf{耐久} & \textbf{修复} & \textbf{附着} & \textbf{传感} & \textbf{成本} \\
+\midrule
+活体生物混合皮肤 & 78 & 25 & 45 & 38 & 60 & 15 \\
+可更换弹性体 & 82 & 85 & 90 & 88 & 55 & 86 \\
+自修复电子皮肤   & 80 & 62 & 76 & 65 & 90 & 52 \\
+混合模块化电子皮肤 & 86 & 78 & 84 & 80 & 85 & 68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{四种部署情境下的精确综合指数$\bar{S}(w,s) \in [0,100]$（经Lean~4.37.1验证）。资料来源：作者计算。}
+\label{tab:scoring}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{覆盖层类别} & \textbf{均衡} & \textbf{工业} & \textbf{社交HRI} & \textbf{生物混合研发} \\
+\midrule
+活体生物混合皮肤 & 44.30 & 40.30 & 51.85 & 53.20 \\
+可更换弹性体 & \textbf{81.25} & \textbf{84.75} & 79.40 & 76.50 \\
+自修复电子皮肤   & 70.85 & 68.50 & 74.55 & 76.95 \\
+混合模块化电子皮肤 & 80.35 & 80.15 & \textbf{82.00} & \textbf{82.80} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在示例性量规下，\textbf{可更换弹性体}在以耐久、维护简便与成本为主的均衡（$81.25$）与工业（$84.75$）情境中均居首。把权重移向安全与触觉传感时，排名反转：\textbf{混合模块化电子皮肤}在社交HRI（$82.00$）与生物混合研发（$82.80$）中居首；在偏重传感的生物混合研发权重下，\textbf{自修复电子皮肤}超过可更换弹性体（$76.95$对$76.50$）。
+
+\section{Lean 4.37.1中的形式化验证}
+为保证评分算术与排名规则的内部一致性，本文以纯Lean~4.37.1核心（不依赖外部Mathlib）与缩放整数算术，在\texttt{lean/RobotCoverings.lean}中将离散模型形式化。表~\ref{tab:lean}列出主要的已验证定理。
+
+\begin{table}[!htbp]
+\centering
+\caption{\texttt{lean/RobotCoverings.lean}中经形式化验证的主要定理（Lean~4.37.1，0个错误，0个\texttt{sorry}，0个自定义公理）。资料来源：作者的形式化。}
+\label{tab:lean}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}lX@{}}
+\toprule
+\textrm{\textbf{定理}} & \textbf{经验证的内部不变量} \\
+\midrule
+weightedScore\_nonneg & 非负性：对所有$w, s$，$0 \le S(w,s)$。 \\
+weightedScore\_const & 一致性：$S(w, \mathbf{c}) = \left(\sum w_i\right) c$。 \\
+weightedScore\_const\_normalized & 归一化一致性：当$\sum w_i = 100$时，$S(w, \mathbf{c}) = 100c$。 \\
+weightedScore\_mono & 弱Pareto占优蕴含$S(w, s_1) \le S(w, s_2)$。 \\
+weightedScore\_strict\_mono\_safety & 当$w_1 > 0$时，安全性的严格改进蕴含$S(w,s_1) < S(w,s_2)$。 \\
+weightedScore\_le\_max & 上界：对归一化$w$与有效$s$，$S(w,s) \le 10{,}000$。 \\
+weightedScore\_scale & 齐次性：$S(w, k s) = k S(w, s)$。 \\
+weightedScore\_add & 可加性：$S(w, s_1 + s_2) = S(w, s_1) + S(w, s_2)$。 \\
+score\_ranking\_refl / trans & 排名预序的自反性与传递性。 \\
+*\_scores\_exact & 与表~\ref{tab:scoring}相符的精确综合指数。 \\
+balanced\_elastomer\_beats\_hybrid & 各部署情境的排名验证（6项定理）。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\callout{Lean 4.37.1范围声明}{Lean~4.37.1证明套件只验证评分模型的\emph{内部逻辑与代数不变量}（权重归一化、有界性、单调性、线性以及量规表的算术准确性）。它\textbf{不}证明外部经验准确性、材料科学意义上的耐久性、生物相容性、ISO安全认证或现实机器人系统的性能。}
+
+\section{结论与研究展望}
+就金属骨架工业与服务机器人的近期部署而言，可更换模块化弹性体与模块化—自修复混合架构，在冲击柔顺性、可靠的机械锚固、可维护性与全寿命成本之间提供了最有利的工程平衡。随着循环剪切稳定性与制造良率趋于成熟，纯自修复电子皮肤在高灵敏度协作界面与软—刚混合界面上具有诱人的潜力。活体生物混合皮肤是令人振奋的长期前沿，其进展取决于血管化养分输送、防脱水封装与标准化的生物混合—金属锚固方面的突破。
+
+\section*{元数据、许可与人工智能辅助声明}
+\noindent\textbf{作者：}Hyeon-Geun Oh（{\setCJKfamilyfont{kr}{Noto Serif CJK KR}\CJKfamily{kr}오현근}，吴贤根），清州大学地籍学科，韩国清州。ORCID：\url{https://orcid.org/0009-0007-6327-2520}。\\
+\textbf{存储库：}\url{https://github.com/ohhyeongeun/robot-coverings-technical-review}\\
+\textbf{双重许可：}软件、脚本与Lean~4.37.1形式化文件采用\textbf{MIT许可}。文稿文字、文档与图采用\textbf{CC-BY-4.0}许可。\\
+\textbf{人工智能辅助声明：}在文献核实分流、文稿结构提升、LaTeX排版、双语README编写与Lean~4.37.1证明起草中使用了大语言模型辅助。全部所引文献与DOI均对照实时检索结果核查，全部Lean~4.37.1定理均由Lean编译器作机器检验（\texttt{lake build}，退出码0）。
+
+\medskip\noindent 在2026年12月26日的修订中，使用Claude（Anthropic）对照Crossref核查文献记录，编译Lean文件（Lean 4.37.1，退出码0），起草新增的资料来源说明，并准备本中文译本。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

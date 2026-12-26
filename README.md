@@ -70,3 +70,7 @@ Large language model assistance was used during literature verification triage, 
 
 ### Zenodo DOI 발급 안내 (수동 단계)
 저장소를 공개(Public) 상태로 유지한 뒤 Zenodo에서 GitHub 연동 스위치를 켜고, GitHub에서 `v0.1.0` 릴리스를 생성하면 아카이브 및 DOI가 자동 발급됩니다. (아직 발급된 DOI는 없으며, 본 문서는 미발급 DOI를 기재하지 않습니다.)
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。
